@@ -11,7 +11,7 @@ static constexpr auto Build        = "-b";
 static constexpr auto majorVersion = "M";
 static constexpr auto minorVersion = "m";
 static constexpr auto build        = "b";
-static constexpr auto Init         = "";
+static constexpr auto Init         = "-i";
 static constexpr auto Filename     = "version";
 static constexpr auto ProgramName  = "version";
 
@@ -91,7 +91,7 @@ int main(int argc, char* argv[]) {
 
     settings[majorVersion] = settings[MajorVersion];
     settings[minorVersion] = settings[MinorVersion];
-    settings[build] = settings[Build];
+    settings[build] = settings[Build] + "0";
 
     while (!args.empty()) {
         auto arg = args.front();
@@ -100,19 +100,19 @@ int main(int argc, char* argv[]) {
         else if (arg == MinorVersion && !args.empty()) { settings[minorVersion] = args.front(); args.erase(args.begin(), args.begin() + 1); }
         else if (arg == Build && !args.empty()) { settings[build] = settings[Build] + args.front(); args.erase(args.begin(), args.begin() + 1); }
         else if (arg == Init) { settings[Init] = "+"; }
-        else if (arg.front() == '-') continue;
+        else if (arg.front() == '+') continue;
         else settings[Filename] = arg;
     }
 
     if (settings[majorVersion].empty() &&
         settings[minorVersion].empty() &&
-        settings[build].empty()) {
+        settings[build] == "-") {
         if (settings[Filename].empty()) {
-            std::cerr << "Usage: " << ProgramName << " [-M major_version] [-m minor_version ] [-b (+|-)] <version_file>\n";
+            std::cerr << "Usage: " << ProgramName << " [-M major_version] [-m minor_version ] [-b-] <version_file>\n";
             return -1;
         }
         read_version(settings);
-        std::cout << settings[FILENAME] << " " << settings[MajorVersion] << "." << settings[MinorVersion] << "." << settings[BUILD] << "\n";
+        std::cout << settings[Filename] << " " << settings[majorVersion] << " ." << settings[minorVersion] << "." << settings[build].substr(1) << "\n";
         return  0;
     }
 
